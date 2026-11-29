@@ -148,24 +148,31 @@
   function renderSets() {
     var list = $("setList"); if (!list) return; list.innerHTML = "";
     state.sets.forEach(function (s) {
-      var li = document.createElement("li");
-      li.textContent = s.id + " — " + s.completionStatus + " — " + s.completedReps + "/" + s.plannedReps +
-        (s.completionStatus === "complete" ? "" : " (context only, excluded from progression)");
-      list.appendChild(li);
+      var tr = document.createElement("tr");
+      var cells = [s.id, s.completionStatus, s.completedReps + "/" + s.plannedReps,
+        s.completionStatus === "complete" ? "comparable" : "context only"];
+      cells.forEach(function (value) {
+        var td = document.createElement("td"); td.textContent = value; tr.appendChild(td);
+      });
+      list.appendChild(tr);
     });
-    if (!state.sets.length) list.innerHTML = "<li>No sets logged.</li>";
+    if (!state.sets.length) list.innerHTML = "<tr><td colspan=\"4\">No sets logged.</td></tr>";
+    var seal = $("seal");
+    if (seal) seal.textContent = "SYNTHETIC · " + state.sets.length + " SETS";
   }
 
   function renderReference() {
     var list = $("refList"); if (!list) return; list.innerHTML = "";
     REFERENCE.forEach(function (r) {
-      var li = document.createElement("li");
-      li.textContent = r.test.name + " · " + r.year + " · " + r.cohort.label +
-        " (n=" + r.cohort.sampleSize + ") · " + r.measurement.value + " " + r.measurement.unit +
-        " · provenance: " + r.provenance.kind + " · age/timing/surface/footwear: " +
-        r.context.age + "/" + r.context.timing + "/" + r.context.surface + "/" + r.context.footwear +
-        " · descriptive context only";
-      list.appendChild(li);
+      var tr = document.createElement("tr");
+      var cells = [r.test.name, String(r.year), r.cohort.label + " (n=" + r.cohort.sampleSize + ")",
+        r.measurement.value + " " + r.measurement.unit,
+        "age " + r.context.age + " / timing " + r.context.timing +
+        " / surface " + r.context.surface + " / footwear " + r.context.footwear];
+      cells.forEach(function (value) {
+        var td = document.createElement("td"); td.textContent = value; tr.appendChild(td);
+      });
+      list.appendChild(tr);
     });
   }
 
