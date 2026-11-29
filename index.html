@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DUO 2030 — controllable development</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="brand">DUO <span>2030</span></div>
+  <p class="tag">Local, offline-first. Synthetic fixtures only. No account, no network.</p>
+</header>
+<main>
+  <section class="hero">
+    <h1>Build what you can control.</h1>
+    <p class="lede">Assessment, one clear session, reliable capture, an adjustment, then a retest under the same protocol. That is the whole loop.</p>
+    <p class="notice"><strong>No D1 probability. No ranking. No projection. No guarantee.</strong> This is not a recruiting tool. It records process and refuses unsupported conclusions.</p>
+  </section>
+
+  <section class="card" id="holds">
+    <h2>1. Safety holds</h2>
+    <p>Pain or technique breakdown blocks logging and progression. An expired rest timer changes nothing. Clearing requires a qualified adult&rsquo;s entered attestation.</p>
+    <div class="row">
+      <button id="painHold">Set pain hold</button>
+      <button id="techHold">Set technique hold</button>
+      <button id="expireTimer">Expire rest timer</button>
+    </div>
+    <div class="row">
+      <label for="holdIndex">Hold #</label><input id="holdIndex" type="number" min="0" value="0" style="width:70px">
+      <label for="clearRole">Clearer role</label><input id="clearRole" placeholder="qualified_adult">
+      <button id="clearHold">Clear hold</button>
+    </div>
+    <p id="holdMessage" class="muted" role="status"></p>
+    <ul id="holdList" class="list"></ul>
+  </section>
+
+  <section class="card" id="protocol">
+    <h2>2. Current protocol</h2>
+    <p>Every set snapshots these fields. Missing comparability fields produce <code>unknown</code>, never a number.</p>
+    <div class="grid">
+      <label>Exercise<input id="pExercise" value="SYN-lift"></label>
+      <label>Protocol ID<input id="pProtocolId" value="SYN-STR-1"></label>
+      <label>Version<input id="pVersion" value="v1"></label>
+      <label>Unit<input id="pUnit" value="lb"></label>
+      <label>Load type<input id="pLoadType" value="working"></label>
+      <label>Rep range<input id="pRepRange" value="5"></label>
+      <label>Rest (s)<input id="pRest" type="number" value="120"></label>
+      <label>Session type<input id="pSessionType" value="lower"></label>
+      <label>Timing method<input id="pTiming" value="electronic"></label>
+      <label>Device<input id="pDevice" value="SYN-gate"></label>
+      <label>Surface<input id="pSurface" value="indoor track"></label>
+      <label>Footwear<input id="pFootwear" value="synthetic-shoe"></label>
+      <label>Conditions<input id="pConditions" value="dry"></label>
+    </div>
+    <p class="muted">Set any field to <code>not recorded</code> to see <code>unknown</code> instead of a recommendation.</p>
+    <button id="saveProtocol">Save protocol</button>
+    <p id="protocolMessage" class="muted" role="status"></p>
+  </section>
+
+  <section class="card" id="work">
+    <h2>3. Log work</h2>
+    <p>Partial and abandoned sets stay for context only. They never count as completed work or feed progression.</p>
+    <div class="row">
+      <button id="logComplete">Log complete set</button>
+      <button id="logPartial">Log partial set</button>
+      <button id="logAbandoned">Log abandoned set</button>
+    </div>
+    <p id="workMessage" class="muted" role="status"></p>
+    <ul id="setList" class="list"></ul>
+  </section>
+
+  <section class="card" id="review">
+    <h2>4. Load review</h2>
+    <p>One of <code>hold</code>, <code>unknown</code>, <code>repeat</code>, <code>consider-small-increase</code>, <code>incompatible</code> — with citation, matchedFields, missingFields and mismatchedFields. No stored load is changed.</p>
+    <button id="runReview">Run review</button>
+    <pre id="reviewOut" class="out" role="status">Not run yet.</pre>
+  </section>
+
+  <section class="card" id="reference">
+    <h2>5. Reference context</h2>
+    <p>Descriptive only. Test, year, cohort, provenance, units and missing context are shown explicitly. These values are never targets or predictions.</p>
+    <ul id="refList" class="list"></ul>
+  </section>
+
+  <section class="card" id="data">
+    <h2>6. Your data, locally</h2>
+    <p>State is stored in this browser&rsquo;s localStorage only. Nothing is uploaded. Export before clearing browser storage.</p>
+    <div class="row">
+      <button id="exportData">Export JSON</button>
+      <button id="importData">Import JSON</button>
+      <button id="resetData">Reset synthetic state</button>
+    </div>
+    <textarea id="importBox" rows="4" placeholder="Paste exported JSON here"></textarea>
+    <p id="dataMessage" class="muted" role="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>What stays out</h2>
+    <ul class="list">
+      <li>Grades, schedules, eligibility, recruiting, scholarships</li>
+      <li>Automatic D1 probability, ranking, projection, or draft score</li>
+      <li>Calorie counting, weight cuts, supplements, hormones, peptides</li>
+      <li>Automatic load increases or automatic hold expiry</li>
+      <li>Real athlete records in fixtures or source control</li>
+    </ul>
+  </section>
+</main>
+<footer>Synthetic fixtures only · no accounts · no network · no real athlete records</footer>
+<script src="app.js"></script>
+</body>
+</html>
