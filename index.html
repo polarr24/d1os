@@ -1,158 +1,38 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
-<title>DUO 2030 — Controlled development record</title>
-<link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#183d66">
+  <meta name="description" content="Your personal training plan, a focused workout log, and progress you can actually compare.">
+  <title>DUO | Your training</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./core.js" defer></script>
+  <script src="./store.js" defer></script>
+  <script src="./app.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-
-<header class="minimal-header">
-  <strong class="wordmark">DUO<span>2030</span></strong>
-  <p class="submark">Controlled development record</p>
-  <span class="seal" id="seal">SYNTHETIC · LOCAL</span>
-</header>
-
-<nav class="minimal-nav" aria-label="Sections">
-  <a href="#holds">01 Holds</a>
-  <a href="#protocol">02 Protocol</a>
-  <a href="#work">03 Work</a>
-  <a href="#review">04 Review</a>
-  <a href="#reference">05 Reference</a>
-  <a href="#data">06 Data</a>
-</nav>
-
-<main class="minimal-main" id="main">
-  <div class="pagehead">
-    <p class="eyebrow">Record no. 01 / local instance</p>
-    <h1>What can be controlled, recorded.</h1>
-    <p class="lede">Assessment, one clear session, reliable capture, an adjustment, then a retest under the same protocol. Nothing is inferred beyond the record.</p>
-    <p class="notice"><strong>No D1 probability. No ranking. No projection. No guarantee.</strong> This is not a recruiting tool. It records process and refuses unsupported conclusions.</p>
-  </div>
-
-  <div class="today-layout">
-    <section class="session-board" id="holds" aria-labelledby="h-holds">
-      <p class="section-index">01 / Safety</p>
-      <h2 id="h-holds">Holds</h2>
-      <p>Pain or technique breakdown blocks logging and progression. An expired rest timer changes nothing. Clearing requires a qualified adult&rsquo;s entered attestation.</p>
-      <div class="row">
-        <button type="button" id="painHold">Set pain hold</button>
-        <button type="button" id="techHold">Set technique hold</button>
-        <button type="button" id="expireTimer">Expire rest timer</button>
-      </div>
-      <div class="row">
-        <label for="holdIndex">Hold no.</label><input id="holdIndex" type="number" min="0" value="0">
-        <label for="clearRole">Clearing role</label><input id="clearRole" placeholder="qualified_adult">
-        <button type="button" id="clearHold">Clear hold</button>
-      </div>
-      <p class="statusline" id="holdMessage" role="status" aria-live="polite"></p>
-      <ul class="ledger-list" id="holdList"></ul>
-    </section>
-
-    <aside class="id-card" aria-label="Record identity">
-      <div>
-        <p class="card-label">Subject</p>
-        <p class="card-name">SYN-A</p>
-        <p class="card-role">Synthetic fixture · no real athlete</p>
-      </div>
-      <div class="card-foot">
-        <span class="seal">Local only</span>
-        <span class="card-ref">ref 001</span>
-      </div>
-    </aside>
-  </div>
-
-  <section class="panel" id="protocol" aria-labelledby="h-protocol">
-    <p class="section-index">02 / Conditions</p>
-    <h2 id="h-protocol">Current protocol</h2>
-    <p>Every set snapshots these fields. Missing comparability fields produce <code>unknown</code>, never a number.</p>
-    <div class="grid">
-      <label>Exercise<input id="pExercise" value="SYN-lift"></label>
-      <label>Protocol ID<input id="pProtocolId" value="SYN-STR-1"></label>
-      <label>Version<input id="pVersion" value="v1"></label>
-      <label>Unit<input id="pUnit" value="lb"></label>
-      <label>Load type<input id="pLoadType" value="working"></label>
-      <label>Rep range<input id="pRepRange" value="5"></label>
-      <label>Rest (s)<input id="pRest" type="number" value="120"></label>
-      <label>Session type<input id="pSessionType" value="lower"></label>
-      <label>Timing method<input id="pTiming" value="electronic"></label>
-      <label>Device<input id="pDevice" value="SYN-gate"></label>
-      <label>Surface<input id="pSurface" value="indoor track"></label>
-      <label>Footwear<input id="pFootwear" value="synthetic-shoe"></label>
-      <label>Conditions<input id="pConditions" value="dry"></label>
+  <a class="skip-link" href="#main">Skip to training</a>
+  <header class="app-header">
+    <div class="header-inner">
+      <a class="wordmark" href="#today" aria-label="DUO today">duo<span class="brand-square" aria-hidden="true"></span></a>
+      <nav aria-label="Main navigation">
+        <a href="#today" data-route="today">Today</a>
+        <a href="#plan" data-route="plan">My plan</a>
+        <a href="#progress" data-route="progress">Progress</a>
+      </nav>
+      <a href="#settings" class="profile-link" aria-label="Your setup and backups"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span id="profile-name">Your setup</span></a>
     </div>
-    <p class="muted">Set any field to <code>not recorded</code> to see <code>unknown</code> instead of a recommendation.</p>
-    <button type="button" id="saveProtocol">Save protocol</button>
-    <p class="statusline" id="protocolMessage" role="status" aria-live="polite"></p>
-  </section>
-
-  <section class="panel" id="work" aria-labelledby="h-work">
-    <p class="section-index">03 / Record</p>
-    <h2 id="h-work">Work ledger</h2>
-    <p>Partial and abandoned sets stay for context only. They never count as completed work or feed progression.</p>
-    <div class="row">
-      <button type="button" id="logComplete">Log complete set</button>
-      <button type="button" id="logPartial">Log partial set</button>
-      <button type="button" id="logAbandoned">Log abandoned set</button>
-    </div>
-    <p class="statusline" id="workMessage" role="status" aria-live="polite"></p>
-    <table class="ledger">
-      <thead><tr><th scope="col">Set</th><th scope="col">Status</th><th scope="col">Reps</th><th scope="col">Use</th></tr></thead>
-      <tbody id="setList"></tbody>
-    </table>
-  </section>
-
-  <section class="panel" id="review" aria-labelledby="h-review">
-    <p class="section-index">04 / Determination</p>
-    <h2 id="h-review">Load review</h2>
-    <p>One of <code>hold</code>, <code>unknown</code>, <code>repeat</code>, <code>consider-small-increase</code>, <code>incompatible</code> &mdash; with citation, matchedFields, missingFields and mismatchedFields. No stored load is changed.</p>
-    <button type="button" id="runReview">Run review</button>
-    <pre class="out" id="reviewOut" role="status" aria-live="polite">Not run yet.</pre>
-  </section>
-
-  <section class="panel" id="reference" aria-labelledby="h-reference">
-    <p class="section-index">05 / Context</p>
-    <h2 id="h-reference">Reference context</h2>
-    <p>Descriptive only. Test, year, cohort, provenance, units and missing context are shown explicitly. These values are never targets or predictions.</p>
-    <table class="ledger">
-      <thead><tr><th scope="col">Test</th><th scope="col">Year</th><th scope="col">Cohort</th><th scope="col">Value</th><th scope="col">Missing context</th></tr></thead>
-      <tbody id="refList"></tbody>
-    </table>
-  </section>
-
-  <section class="panel" id="data" aria-labelledby="h-data">
-    <p class="section-index">06 / Custody</p>
-    <h2 id="h-data">Your data, locally</h2>
-    <p>State is stored in this browser&rsquo;s localStorage only. Nothing is uploaded. Export before clearing browser storage.</p>
-    <div class="row">
-      <button type="button" id="exportData">Export JSON</button>
-      <button type="button" id="importData">Import JSON</button>
-      <button type="button" id="resetData">Reset synthetic state</button>
-    </div>
-    <label for="importBox">Exported state</label>
-    <textarea id="importBox" rows="4" placeholder="Paste exported JSON here"></textarea>
-    <p class="statusline" id="dataMessage" role="status" aria-live="polite"></p>
-  </section>
-
-  <section class="panel" aria-labelledby="h-out">
-    <p class="section-index">07 / Boundary</p>
-    <h2 id="h-out">What stays out</h2>
-    <ul class="ledger-list">
-      <li>Grades, schedules, eligibility, recruiting, scholarships</li>
-      <li>Automatic D1 probability, ranking, projection, or draft score</li>
-      <li>Calorie counting, weight cuts, supplements, hormones, peptides</li>
-      <li>Automatic load increases or automatic hold expiry</li>
-      <li>Real athlete records in fixtures or source control</li>
-    </ul>
-  </section>
-</main>
-
-<footer>
-  <p class="signature">Synthetic fixtures only · no accounts · no network · no real athlete records</p>
-</footer>
-<script src="app.js"></script>
+  </header>
+  <div id="notice" class="notice" role="alert" hidden></div>
+  <main id="main" class="container" tabindex="-1">
+    <div class="loading-state" role="status"><h1>Your training, together.</h1><p>Opening your saved plan…</p></div>
+  </main>
+  <footer class="app-footer"><span>DUO Personal</span><span id="save-status" role="status">Opening local storage…</span><button type="button" id="install-button" class="text-button" hidden>Install app</button></footer>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <noscript><p class="container">DUO needs JavaScript to save and run your training sessions. Enable it in your browser, then reload this page.</p></noscript>
 </body>
 </html>
