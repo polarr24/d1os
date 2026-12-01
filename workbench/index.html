@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>D1 Workbench — put in the work</title>
+<style>
+:root{--bg:#0e1116;--panel:#151a21;--ink:#e8eaed;--muted:#9aa4b2;--line:#262d37;--accent:#7fb2ff;--warn:#ffb4a8;--ok:#8fd6a8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1060px;margin:0 auto;padding:0 22px}
+header{border-bottom:1px solid var(--line);background:#0b0e13}
+header .wrap{padding-top:26px;padding-bottom:14px}
+.kicker{margin:0;color:var(--accent);font:12px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase}
+h1{margin:6px 0 4px;font-size:40px;letter-spacing:-1.6px}
+.sub{margin:0 0 18px;color:var(--muted);max-width:62ch}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;border:1px solid transparent;color:var(--muted);padding:8px 14px;border-radius:999px;cursor:pointer;font:inherit}
+nav button.on{background:var(--panel);border-color:var(--line);color:var(--ink)}
+main{padding:26px 22px 10px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px;margin-bottom:18px}
+h2{margin:0 0 8px;font-size:21px;letter-spacing:-.4px}
+h3{margin:0 0 6px;font-size:16px}
+p{margin:8px 0}
+.note{color:var(--muted);font-size:13px}
+.warn{color:var(--warn);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:12px 0 18px}
+.card{border:1px solid var(--line);border-radius:8px;padding:14px;background:#11161d}
+.card p{font-size:13px;color:var(--muted)}
+.card small{color:#7c8796;font-size:11px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:10px 0}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:150px;flex:1}
+select,input{background:#0d1117;border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:9px 10px;font:inherit}
+button{background:#1b2430;border:1px solid #2f3b4a;color:var(--ink);border-radius:7px;padding:9px 14px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--accent)}
+.out{margin-top:12px}
+.entry{border:1px solid var(--line);border-radius:8px;padding:12px;margin:8px 0;background:#11161d}
+.entry p{font-size:13px;color:var(--muted)}
+.entry strong{display:block}
+.entry small{display:block;color:#7c8796}
+.plain{margin:8px 0 0;padding-left:20px;color:var(--muted);font-size:13px}
+.plain li{margin:5px 0}
+footer{color:#6f7a88;font-size:12px;padding:12px 22px 30px}
+@media(max-width:640px){h1{font-size:30px}section{padding:16px}}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="kicker">DUO 2030 · local-first</p>
+    <h1>D1 Workbench</h1>
+    <p class="sub">Running-back development you can log. No probability, no grade, no ranking, no recruiting promise.</p>
+    <nav>
+      <button data-tab="path" class="on">Path</button>
+      <button data-tab="plan">Plan</button>
+      <button data-tab="log">Log</button>
+      <button data-tab="review">Review</button>
+      <button data-tab="library">Library</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section data-panel="path">
+    <h2>The path is work, not a forecast</h2>
+    <p class="note">Four development bands from the USA Football Football Development Model. They describe age-appropriate focus, not eligibility or a promise.</p>
+    <div id="stages" class="grid"></div>
+    <h2>Six running-back skill areas</h2>
+    <div id="skills" class="grid"></div>
+    <h2>What this app will not do</h2>
+    <ul id="nonGoals" class="plain"></ul>
+  </section>
+
+  <section data-panel="plan" hidden>
+    <h2>Build a session</h2>
+    <p class="note">Drills come from the local USA Football library. If a skill area has no sourced drill, the app says so instead of inventing one.</p>
+    <div class="row">
+      <label>Stage<select id="stage"></select></label>
+      <label>Focus<select id="area"></select></label>
+      <button id="buildPlan">Build plan</button>
+    </div>
+    <div id="planOut" class="out"></div>
+  </section>
+
+  <section data-panel="log" hidden>
+    <h2>Log a rep</h2>
+    <p class="note">Read, execution and ball security are scored separately. Ambiguous reps stay unscored and earn no progression credit.</p>
+    <div class="row">
+      <label>Drill<select id="drill"></select></label>
+      <label>Read<select id="read"><option value="correct">correct</option><option value="incorrect">incorrect</option><option value="unknown">unknown</option></select></label>
+      <label>Execution<select id="execution"><option value="clean">clean</option><option value="unclean">unclean</option><option value="unknown">unknown</option></select></label>
+      <label>Ball security<select id="ball"><option value="secure">secure</option><option value="loose">loose</option><option value="unknown">unknown</option></select></label>
+    </div>
+    <div class="row">
+      <label>Conditions<input id="conditions" placeholder="turf, cleats, dry"></label>
+      <label>Rest<input id="rest" placeholder="full, 2 min"></label>
+      <label>Protocol<input id="protocol" placeholder="walkthrough, full speed"></label>
+    </div>
+    <button id="saveRep">Save rep</button>
+    <p id="repOut" class="note"></p>
+    <div id="repList" class="out"></div>
+    <p id="summary" class="note"></p>
+
+    <h2>Safety hold</h2>
+    <p id="holdState" class="note">No hold active.</p>
+    <div class="row">
+      <label>Reason<input id="holdReason" placeholder="knee pain"></label>
+      <label>Set by<input id="holdBy" placeholder="parent / coach"></label>
+      <button id="setHold">Set hold</button>
+    </div>
+    <div class="row">
+      <label>Cleared by<input id="clearBy" placeholder="qualified adult"></label>
+      <button id="clearHold">Clear hold</button>
+    </div>
+    <p id="holdOut" class="note"></p>
+
+    <h2>Backup</h2>
+    <p class="note">Local file only. Nothing is uploaded and no account is created.</p>
+    <div class="row">
+      <button id="exportBtn">Export JSON</button>
+      <label>Import JSON<input id="importFile" type="file" accept="application/json"></label>
+    </div>
+    <p id="backupOut" class="note"></p>
+  </section>
+
+  <section data-panel="review" hidden>
+    <h2>Comparability gate</h2>
+    <p class="note">A progression decision needs matched conditions, rest and protocol, plus at least three clean comparable reps. The coach decides any number.</p>
+    <div class="row">
+      <label>Drill<select id="reviewDrill"></select></label>
+      <label>Conditions<input id="reviewConditions" placeholder="turf, cleats, dry"></label>
+      <label>Rest<input id="reviewRest" placeholder="full"></label>
+      <label>Protocol<input id="reviewProtocol" placeholder="full speed"></label>
+      <button id="review">Review</button>
+    </div>
+    <div id="reviewOut" class="out"></div>
+  </section>
+
+  <section data-panel="library" hidden>
+    <h2>Local library and brain</h2>
+    <p class="note">Search the vault through the local brain. Nothing leaves this machine.</p>
+    <div class="row">
+      <label>Search<input id="q" placeholder="running back ball security"></label>
+      <button id="searchBtn">Search vault</button>
+      <button id="libraryBtn">List Football notes</button>
+      <button id="healthBtn">Check local model</button>
+    </div>
+    <p id="health" class="note">Checking local model…</p>
+    <div id="searchOut" class="out"></div>
+    <div id="libraryOut" class="out"></div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Local-only. No account, no payment, no message sent. Sources: USA Football Player Progression Guide; DUO 2030 scope.</p>
+</footer>
+<script>
+// D1 Workbench — pure logic + local UI.
+// Local-first. No predictions, no grades, no rankings, no recruiting features.
+
+const SOURCES = {
+  fdm: "USA Football Player Progression Guide (Football Development Model), p. 2 contents",
+  drills: "USA Football Player Progression Guide, drills glossary pp. 73-111",
+  duo: "DUO 2030 implementation scope (six running-back skill areas)",
+};
+
+const STAGES = [
+  { id: "play", label: "5+ Play & Develop", focus: "Movement vocabulary, ball security, fun", source: SOURCES.fdm },
+  { id: "achieve", label: "8+ Develop & Achieve", focus: "Repeatable technique, both hands, track discipline", source: SOURCES.fdm },
+  { id: "advance", label: "10+ Achieve & Advance", focus: "Reads under constraint, receiving, protection recall", source: SOURCES.fdm },
+  { id: "compete", label: "12+ Advance & Compete", focus: "Full-speed execution with logged comparability", source: SOURCES.fdm },
+];
+
+const SKILLS = [
+  { id: "ball", label: "Ball security", source: SOURCES.duo },
+  { id: "reads", label: "Run reads / tracks", source: SOURCES.duo },
+  { id: "brake", label: "Braking / reacceleration", source: SOURCES.duo },
+  { id: "receive", label: "Receiving", source: SOURCES.duo },
+  { id: "recall", label: "Assignment recall", source: SOURCES.duo },
+  { id: "protect", label: "Pass protection", source: SOURCES.duo },
+];
+
+const DRILLS = [
+  { id: "ballsec", name: "Ball Security Drill", area: "ball", page: 89, setup: "Step overs in a line about 2 yards apart. A trailing defender tries to strip through the third over, then stops. Finish with a 5-yard burst. Rotate all five positions." },
+  { id: "toss", name: "Toss Drill", area: "ball", page: 88, setup: "Align on the left side of the quarterback. Shuffle laterally left; catch an underhand two-handed toss; run outside and upfield. Repeat on the right." },
+  { id: "yac", name: "YAC (yards after catch)", area: "ball", page: 90, setup: "Partners play catch for about 30 seconds. On the whistle the ball carrier runs while the partner tries to pull the flag. 20-30 seconds per chase." },
+  { id: "stair", name: "Stair Step Drill", area: "brake", page: 84, setup: "Alternate step overs in a vertical/horizontal progression resembling a staircase or capital L. On \"Go\" work through the pattern." },
+  { id: "color", name: "Colored Ball Drill", area: "receive", page: 87, setup: "Coach calls a route at the line of scrimmage. On command run the route; the coach throws one of the coloured balls. Call out the colour while the ball is in the air." },
+  { id: "high", name: "High Ball Drill", area: "receive", page: 86, setup: "Two players one behind the other, 5 yards from a coach. Front player catches a pass thrown high at an age-appropriate height; back player tries to knock it away without interfering." },
+  { id: "longarm", name: "Long Arm Drill", area: "receive", page: 86, setup: "Two players one behind the other, 5 yards from a coach. Front player catches with arms outstretched; back player tries to knock the ball away while remaining behind and not interfering." },
+  { id: "low", name: "Low Ball Drill", area: "receive", page: 86, setup: "Start 7 yards from a coach. On command run toward the coach and catch a pass aimed at the knee-to-shin area." },
+  { id: "patgo", name: "Pat-and-Go Drill", area: "receive", page: 88, setup: "Two lines, two quarterbacks. Run downfield to catch a 10-12 yard pass over the shoulder, inside, outside or behind, adjusting the body." },
+  { id: "snake", name: "Snake Run", area: "reads", page: 90, setup: "Five cones in a zig-zag with at least one defender at each cone. One runner at a time carries the ball through the cones while defenders try to swipe it." },
+  { id: "break", name: "Breakthrough Drill", area: "reads", page: 85, setup: "Runner starts at a cone; first defender 7 yards ahead; second level cones with a defender; third defender 5 yards behind the second level; two cones mark the finish. Choose a direction around each defender and sprint through the finish." },
+  { id: "ptc", name: "Progressive Turn and Catch", area: "recall", page: 88, setup: "Partners 3 yards apart; one has back turned. On command turn and catch a toss, then alternate. Progress by rolling, bouncing or varying throw height." },
+];
+
+const NON_GOALS = [
+  "No D1 probability, grade, ranking or projection.",
+  "No recruiting, scholarship, eligibility or schedule features.",
+  "No target copied from a population average or elite benchmark.",
+  "No mandatory calorie counting, weight cuts, supplements or hormones.",
+  "No unsupervised Olympic lifting or forced maximal effort.",
+  "No load number written by this tool.",
+];
+
+const DECISIONS = ["hold", "unknown", "repeat", "consider-small-increase"];
+
+function drillById(id) {
+  return DRILLS.find((d) => d.id === id) || null;
+}
+
+function drillsFor(areaId) {
+  return DRILLS.filter((d) => d.area === areaId);
+}
+
+function buildPlan(stageId, focusArea) {
+  const stage = STAGES.find((s) => s.id === stageId);
+  const area = SKILLS.find((s) => s.id === focusArea);
+  if (!stage || !area) return { error: "Pick a stage and a skill area." };
+  const primary = drillsFor(area.id);
+  const order = [area.id, ...SKILLS.map((s) => s.id).filter((id) => id !== area.id)];
+  const picked = [];
+  for (const id of order) {
+    for (const drill of drillsFor(id)) {
+      if (picked.length < 3 && !picked.some((d) => d.id === drill.id)) picked.push(drill);
+    }
+    if (picked.length >= 3) break;
+  }
+  if (!primary.length) {
+    return {
+      stage: stage.label,
+      area: area.label,
+      drills: [],
+      gap: "No sourced drill in the local library for this area yet. Do not invent one; add a sourced drill first.",
+      citation: SOURCES.drills,
+    };
+  }
+  return {
+    stage: stage.label,
+    area: area.label,
+    drills: picked,
+    citation: SOURCES.drills,
+    safety: "Stop on pain, dizziness or a head impact. A qualified adult sets any safety hold.",
+  };
+}
+
+function scoreRep(rep) {
+  const fields = ["read", "execution", "ballSecurity"];
+  const unknown = fields.filter((f) => !rep || !["correct", "incorrect", "clean", "unclean", "secure", "loose"].includes(rep[f]));
+  if (unknown.length) {
+    return { status: "unscored", reason: "Context only. Missing or ambiguous: " + unknown.join(", ") + ". No progression credit." };
+  }
+  return { status: "scored", reason: "Read, execution and ball security recorded separately." };
+}
+
+function canLog(state) {
+  if (state && state.hold && state.hold.active) {
+    return { allowed: false, reason: "Safety hold active: " + state.hold.reason + "." };
+  }
+  return { allowed: true, reason: "" };
+}
+
+function setHold(hold, { reason, setBy }) {
+  if (!reason || !reason.trim() || !setBy || !setBy.trim()) {
+    return { ok: false, error: "A hold needs a reason and a qualified adult setter." };
+  }
+  return { ok: true, hold: { active: true, reason: reason.trim(), setBy: setBy.trim(), setAt: new Date().toISOString() } };
+}
+
+function clearHold(hold, { clearedBy }) {
+  if (!hold || !hold.active) return { ok: false, error: "No hold is active." };
+  if (!clearedBy || !clearedBy.trim()) return { ok: false, error: "A qualified adult must be named to clear a hold." };
+  return { ok: true, hold: { active: false, reason: "", setBy: "", setAt: "", clearedBy: clearedBy.trim(), clearedAt: new Date().toISOString() } };
+}
+
+function reviewComparability({ hold, reps, conditions, rest, protocol }) {
+  const missing = [];
+  if (!conditions || !conditions.trim()) missing.push("conditions");
+  if (!rest || !rest.trim()) missing.push("rest");
+  if (!protocol || !protocol.trim()) missing.push("protocol");
+  const rows = Array.isArray(reps) ? reps : [];
+  const comparable = rows.filter((r) =>
+    r.status === "scored" &&
+    r.read === "correct" &&
+    r.execution === "clean" &&
+    r.ballSecurity === "secure" &&
+    r.conditions && r.rest && r.protocol
+  );
+  const base = {
+    matchedFields: ["conditions", "rest", "protocol"].filter((f) => !missing.includes(f)),
+    missing,
+    comparable: comparable.length,
+    noLoadNumber: true,
+  };
+  if (hold && hold.active) {
+    return { ...base, decision: "hold", citation: hold.setAt || "none", text: "Hold active. No decision until a qualified adult clears it." };
+  }
+  if (missing.length || comparable.length === 0) {
+    return { ...base, decision: "unknown", citation: "none", text: "Not enough matched context. Log comparable reps first." };
+  }
+  if (comparable.length < 3) {
+    return { ...base, decision: "repeat", citation: latestCitation(comparable), text: "Repeat the same conditions before changing anything." };
+  }
+  return { ...base, decision: "consider-small-increase", citation: latestCitation(comparable), text: "Three comparable clean reps. Consider a small increase; the coach decides the number." };
+}
+
+function latestCitation(rows) {
+  const last = rows[rows.length - 1] || {};
+  return (last.date || "undated") + " / " + (last.id || "no-id");
+}
+
+function summarize(reps) {
+  const rows = Array.isArray(reps) ? reps : [];
+  const scored = rows.filter((r) => r.status === "scored");
+  const bySkill = {};
+  for (const skill of SKILLS) bySkill[skill.id] = rows.filter((r) => r.area === skill.id).length;
+  return {
+    total: rows.length,
+    scored: scored.length,
+    unscored: rows.length - scored.length,
+    comparable: rows.filter((r) => r.status === "scored" && r.read === "correct" && r.execution === "clean" && r.ballSecurity === "secure").length,
+    bySkill,
+    note: "Counts only. This is not a grade, rating or projection.",
+  };
+}
+
+function localDate(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return year + "-" + month + "-" + day;
+}
+
+const STORAGE_KEY = "d1-workbench-v1";
+
+function emptyState() {
+  return { version: 1, hold: { active: false }, reps: [], stage: "achieve", area: "ball" };
+}
+
+function serialize(state) {
+  return JSON.stringify({
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    hold: state.hold || { active: false },
+    reps: Array.isArray(state.reps) ? state.reps : [],
+    stage: state.stage || "achieve",
+    area: state.area || "ball",
+  }, null, 2);
+}
+
+function parseBackup(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { return { ok: false, error: "Could not read that JSON file." }; }
+  if (!data || data.version !== 1 || !Array.isArray(data.reps)) {
+    return { ok: false, error: "Not a D1 Workbench backup." };
+  }
+  const reps = data.reps.filter((r) => r && typeof r.drill === "string" && (r.status === "scored" || r.status === "unscored"));
+  return {
+    ok: true,
+    state: {
+      hold: data.hold && data.hold.active ? data.hold : { active: false },
+      reps,
+      stage: typeof data.stage === "string" ? data.stage : "achieve",
+      area: typeof data.area === "string" ? data.area : "ball",
+    },
+  };
+}
+
+function loadState(storage) {
+  if (!storage) return emptyState();
+  try {
+    const raw = storage.getItem(STORAGE_KEY);
+    if (!raw) return emptyState();
+    const parsed = parseBackup(raw);
+    return parsed.ok ? { ...emptyState(), ...parsed.state } : emptyState();
+  } catch { return emptyState(); }
+}
+
+function saveState(state, storage) {
+  if (!storage) return false;
+  try { storage.setItem(STORAGE_KEY, serialize(state)); return true; } catch { return false; }
+}
+
+function forbiddenFeatureScan(text) {
+  const banned = [/probabilit/i, /\brank(ing|ed)?\b/i, /scholarship/i, /\bgrade\b/i, /projection/i, /recruit/i];
+  return banned.filter((re) => re.test(text)).map((re) => re.source);
+}
+
+// ---------- UI (only in a browser) ----------
+if (typeof document !== "undefined") {
+  const $ = (id) => document.getElementById(id);
+  const storage = (() => { try { return typeof localStorage !== "undefined" ? localStorage : null; } catch { return null; } })();
+  const state = { ...loadState(storage), plan: null };
+
+  function persist() {
+    saveState(state, storage);
+  }
+
+  function el(tag, attrs, ...kids) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "class") node.className = v;
+      else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+      else node.setAttribute(k, v);
+    }
+    for (const kid of kids) node.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    return node;
+  }
+
+  function tab(name) {
+    for (const b of document.querySelectorAll("[data-tab]")) b.classList.toggle("on", b.dataset.tab === name);
+    for (const s of document.querySelectorAll("[data-panel]")) s.hidden = s.dataset.panel !== name;
+  }
+  for (const b of document.querySelectorAll("[data-tab]")) b.addEventListener("click", () => tab(b.dataset.tab));
+
+  function renderStages() {
+    $("stages").replaceChildren(...STAGES.map((s) => el("article", { class: "card" },
+      el("h3", {}, s.label),
+      el("p", {}, s.focus),
+      el("small", {}, "Source: " + s.source)
+    )));
+  }
+
+  function renderSkills() {
+    $("skills").replaceChildren(...SKILLS.map((s) => el("article", { class: "card" },
+      el("h3", {}, s.label),
+      el("p", {}, drillsFor(s.id).length + " sourced drill(s) in the local library"),
+      el("small", {}, "Source: " + s.source)
+    )));
+  }
+
+  function renderPlan() {
+    const plan = buildPlan(state.stage, state.area);
+    const box = $("planOut");
+    if (plan.error) { box.replaceChildren(el("p", { class: "warn" }, plan.error)); return; }
+    if (plan.gap) {
+      box.replaceChildren(el("p", { class: "warn" }, plan.gap), el("small", {}, plan.citation));
+      return;
+    }
+    box.replaceChildren(
+      el("p", {}, el("strong", {}, plan.stage + " / " + plan.area)),
+      ...plan.drills.map((d) => el("div", { class: "entry" },
+        el("strong", {}, d.name),
+        el("p", {}, d.setup),
+        el("small", {}, "USA Football Player Progression Guide, p. " + d.page)
+      )),
+      el("p", { class: "note" }, plan.safety),
+      el("small", {}, plan.citation)
+    );
+  }
+
+  function options(select, rows, current) {
+    select.replaceChildren(...rows.map((row) => {
+      const option = el("option", { value: row.id }, row.label || row.name);
+      if (row.id === current) option.selected = true;
+      return option;
+    }));
+  }
+
+  function refreshSelects() {
+    options($("drill"), DRILLS.map((d) => ({ id: d.id, label: d.name + " — p. " + d.page })));
+    options($("stage"), STAGES, state.stage);
+    options($("area"), SKILLS, state.area);
+  }
+
+  function renderNonGoals() {
+    $("nonGoals").replaceChildren(...NON_GOALS.map((line) => el("li", {}, line)));
+  }
+
+  function holdText() {
+    return state.hold.active
+      ? "HOLD ACTIVE — " + state.hold.reason + " — set by " + state.hold.setBy + ". Logging blocked."
+      : "No hold active.";
+  }
+
+  function renderHold() {
+    $("holdState").textContent = holdText();
+    $("holdState").className = state.hold.active ? "warn" : "note";
+  }
+
+  function renderReps() {
+    const box = $("repList");
+    if (!state.reps.length) { box.replaceChildren(el("p", { class: "note" }, "No reps logged in this session.")); return; }
+    box.replaceChildren(...state.reps.slice().reverse().map((r) => el("div", { class: "entry" },
+      el("strong", {}, (drillById(r.drill) || { name: r.drill }).name),
+      el("small", {}, r.date + " · read: " + r.read + " · execution: " + r.execution + " · ball security: " + r.ballSecurity + " · " + r.status),
+      el("p", {}, r.reason)
+    )));
+  }
+
+  function renderSummary() {
+    const s = summarize(state.reps);
+    $("summary").textContent = s.total + (s.total === 1 ? " rep · " : " reps · ") + s.scored + " scored · " + s.unscored + " unscored · " + s.comparable + " comparable. " + s.note;
+  }
+
+  function addRep() {
+    const gate = canLog(state);
+    if (!gate.allowed) { $("repOut").textContent = "Not saved: " + gate.reason; return; }
+    const drill = $("drill").value;
+    const rep = {
+      id: "rep-" + (state.reps.length + 1),
+      date: localDate(),
+      drill,
+      area: (drillById(drill) || {}).area || "unknown",
+      read: $("read").value,
+      execution: $("execution").value,
+      ballSecurity: $("ball").value,
+      conditions: $("conditions").value.trim(),
+      rest: $("rest").value.trim(),
+      protocol: $("protocol").value.trim(),
+    };
+    const score = scoreRep(rep);
+    rep.status = score.status;
+    rep.reason = score.reason;
+    state.reps.push(rep);
+    persist();
+    $("repOut").textContent = rep.status + " — " + rep.reason;
+    renderReps(); renderSummary(); renderReview();
+  }
+
+  function renderReview() {
+    const drill = $("reviewDrill").value;
+    const rows = state.reps.filter((r) => r.drill === drill);
+    const out = reviewComparability({
+      hold: state.hold,
+      reps: rows,
+      conditions: $("reviewConditions").value,
+      rest: $("reviewRest").value,
+      protocol: $("reviewProtocol").value,
+    });
+    $("reviewOut").replaceChildren(
+      el("p", {}, el("strong", {}, "Decision: " + out.decision)),
+      el("small", {}, "matched: " + (out.matchedFields.join(", ") || "none") + " · missing: " + (out.missing.join(", ") || "none") + " · comparable: " + out.comparable + " · citation: " + out.citation),
+      el("p", { class: "note" }, out.text),
+      el("small", {}, "No load number is written by this tool.")
+    );
+  }
+
+  function refreshReviewDrills() {
+    $("reviewDrill").replaceChildren(...DRILLS.map((d) => el("option", { value: d.id }, d.name)));
+  }
+
+  async function api(path) {
+    try {
+      const res = await fetch(path, { headers: { Accept: "application/json" } });
+      return await res.json();
+    } catch (err) {
+      return { error: "No local server. Planning, logging, holds and backup still work here; the library and brain search need: python Projects/duo-2030-app/workbench/server.py" };
+    }
+  }
+
+  async function health() {
+    const data = await api("/api/health");
+    $("health").textContent = data.error || ("Ollama: " + data.ollama + " · models: " + ((data.models || []).join(", ") || "none reported") + (data.note ? " · " + data.note : ""));
+  }
+
+  async function retrieve() {
+    const q = $("q").value.trim();
+    if (!q) return;
+    $("searchOut").textContent = "Searching local vault…";
+    const data = await api("/api/retrieve?q=" + encodeURIComponent(q));
+    $("searchOut").textContent = data.error || data.output || "No matches.";
+  }
+
+  async function resources() {
+    const data = await api("/api/resources");
+    if (data.error) { $("libraryOut").textContent = data.error; return; }
+    $("libraryOut").replaceChildren(...data.resources.map((r) => el("div", { class: "entry" },
+      el("strong", {}, r.title),
+      el("small", {}, r.path),
+      el("p", {}, r.excerpt)
+    )));
+  }
+
+  $("buildPlan").addEventListener("click", () => {
+    state.stage = $("stage").value; state.area = $("area").value; persist(); renderPlan();
+  });
+  $("saveRep").addEventListener("click", addRep);
+  $("setHold").addEventListener("click", () => {
+    const r = setHold(state.hold, { reason: $("holdReason").value, setBy: $("holdBy").value });
+    if (!r.ok) { $("holdOut").textContent = r.error; return; }
+    state.hold = r.hold; persist(); $("holdOut").textContent = "Hold set."; renderHold();
+  });
+  $("clearHold").addEventListener("click", () => {
+    const r = clearHold(state.hold, { clearedBy: $("clearBy").value });
+    if (!r.ok) { $("holdOut").textContent = r.error; return; }
+    state.hold = r.hold; persist(); $("holdOut").textContent = "Hold cleared."; renderHold();
+  });
+  $("review").addEventListener("click", renderReview);
+  $("exportBtn").addEventListener("click", () => {
+    const blob = new Blob([serialize(state)], { type: "application/json" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "d1-workbench-backup.json";
+    link.click();
+    URL.revokeObjectURL(link.href);
+    $("backupOut").textContent = "Exported local JSON backup. Nothing was uploaded.";
+  });
+  $("importFile").addEventListener("change", async (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const parsed = parseBackup(await file.text());
+    if (!parsed.ok) { $("backupOut").textContent = parsed.error; return; }
+    state.hold = parsed.state.hold;
+    state.reps = parsed.state.reps;
+    state.stage = parsed.state.stage;
+    state.area = parsed.state.area;
+    persist();
+    refreshSelects(); renderHold(); renderReps(); renderSummary(); renderReview(); renderPlan();
+    $("backupOut").textContent = "Imported " + state.reps.length + " reps from the local file.";
+  });
+  $("healthBtn").addEventListener("click", health);
+  $("searchBtn").addEventListener("click", retrieve);
+  $("libraryBtn").addEventListener("click", resources);
+
+  renderStages(); renderSkills(); renderNonGoals(); refreshSelects(); refreshReviewDrills(); renderPlan(); renderHold(); renderReps(); renderSummary(); renderReview(); health();
+}
+
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}</script>
+</body>
+</html>
